@@ -37,7 +37,5 @@ Your API must support CORS and the expected GET/POST shape; adapt `pollHttp()` a
 Widget add/edit/delete, drag reorder in Edit mode, width selection, value/gauge/switch/slider/chart/text widgets, MQTT WebSocket connection, basic HTTP polling/control, local autosave, JSON export/import, responsive layout, PWA shell and demo dashboard.
 
 
-## Built-in hardware tutorials
-The Help & tutorials button includes a first MQTT LED-control walkthrough and selectable examples for ESP32, ESP8266/NodeMCU, Arduino Uno + W5500 Ethernet, and Raspberry Pi Python. All examples use the command topic `home/led/set` and payloads `1` / `0`.
-
-The browser connects using MQTT over WebSockets, while typical microcontroller libraries connect using MQTT over TCP. Configure both listeners on the same broker. The examples are starter sketches: replace Wi-Fi/network credentials, broker host/port, and device credentials with values from your broker. Check board-specific built-in LED polarity/pin before use.
+## Help & hardware tutorials
+The dashboard includes an in-app guide and starter MQTT LED examples for ESP32, ESP8266/NodeMCU, Arduino Uno + W5500, and Raspberry Pi. The shared command topic is `home/led/set`; payload `1` means ON and `0` means OFF. Use a broker with MQTT over WebSockets for the browser and MQTT over TCP for the board. Never publish private credentials in a public repository.

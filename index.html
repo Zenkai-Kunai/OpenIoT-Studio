@@ -37,47 +37,34 @@ dialog{background:#111c2e;color:var(--text);border:1px solid var(--line);border-
 </div><p class="hint">MQTT.js is loaded from a CDN when connecting. HTTP endpoints must allow browser CORS requests.</p><div class="dialog-actions"><button onclick="connectionDialog.close()">Cancel</button><button class="primary" id="connectApply">Save & connect</button></div></dialog>
 <dialog id="projectDialog"><h2>Project settings</h2><div class="field"><label>Project name</label><input id="projectNameInput"></div><div class="dialog-actions"><button onclick="projectDialog.close()">Cancel</button><button class="primary" id="projectApply">Apply</button></div></dialog>
 
-<dialog id="helpDialog">
- <h2>OpenIoT Studio — Help & hardware tutorials</h2>
- <p class="sub">Follow this guide to connect a real board. The easiest first test is an LED controlled by an MQTT switch.</p>
- <div class="notice"><b>How it works:</b> Dashboard → MQTT broker (WebSockets) → your board (MQTT/TCP). GitHub Pages hosts the dashboard; it is not the broker. Your broker must support both a WebSocket listener for the browser and a TCP listener for the microcontroller.</div>
- <h3>1. Quick connection checklist</h3>
+<dialog id="helpDialog" style="max-width:850px">
+ <h2>Help & hardware tutorials</h2>
+ <p>Connect your dashboard to a real microcontroller using MQTT. The dashboard uses MQTT over WebSockets; most microcontrollers use MQTT over TCP. Both connect to the same broker.</p>
+ <div class="notice"><b>First test:</b> dashboard switch → MQTT topic <code>home/led/set</code> → ESP32 → LED. The switch sends payload <code>1</code> for ON and <code>0</code> for OFF.</div>
+ <h3>Quick setup</h3>
  <ol>
-  <li>Create an MQTT broker account or run your own broker. Enable MQTT over WebSockets for the browser and MQTT over TCP for the board.</li>
-  <li>In OpenIoT Studio, open <b>Connect</b> and choose MQTT over WebSockets. Enter the broker's WebSocket URL, such as <code>wss://YOUR-BROKER:PORT/mqtt</code>, plus a dashboard username/password if required.</li>
-  <li>Click Connect. A green status means the browser connected to the broker.</li>
-  <li>Click Edit on the dashboard, then the switch's ⚙ settings. Set its topic to <code>home/led/set</code>.</li>
-  <li>Upload the matching board example below. Enter your Wi-Fi and broker's TCP host/port in the sketch.</li>
-  <li>Press the dashboard switch. The board's built-in LED should turn on and off.</li>
+  <li>Use an MQTT broker that supports both WebSockets and TCP. Enable TLS/WebSockets for the browser if available.</li>
+  <li>Open Connect. Choose MQTT over WebSockets and enter a URL like <code>wss://YOUR-BROKER:PORT/mqtt</code>, with credentials permitted for the dashboard client.</li>
+  <li>Click Connect. Then select Edit and open the switch widget settings. Set its topic to <code>home/led/set</code>.</li>
+  <li>Upload the example below after replacing Wi-Fi and broker details. Use the broker's TCP hostname and TCP port in the board sketch, not the WebSocket URL.</li>
+  <li>Press the switch. Confirm the board is online and the LED changes state.</li>
  </ol>
- <div class="formgrid">
-  <div class="field full"><label>Choose your board example</label>
-   <select id="boardExample">
-    <option value="esp32">ESP32 (Wi-Fi)</option>
-    <option value="esp8266">ESP8266 / NodeMCU (Wi-Fi)</option>
-    <option value="uno">Arduino Uno + W5500 Ethernet</option>
-    <option value="pi">Raspberry Pi (Python)</option>
-   </select>
-  </div>
- </div>
- <div class="field full" style="margin-top:10px"><label>Example code</label><pre id="exampleCode" style="white-space:pre;overflow:auto;max-height:340px;background:#08111e;border:1px solid var(--line);border-radius:10px;padding:13px;font:12px/1.5 ui-monospace,monospace"></pre></div>
- <div class="dialog-actions" style="justify-content:space-between"><button id="copyExample">Copy code</button><button onclick="helpDialog.close()">Close</button></div>
- <h3>2. Match the connection settings</h3>
- <table style="width:100%;border-collapse:collapse;font-size:12px">
-  <tr><td style="padding:7px;border-bottom:1px solid var(--line)">Dashboard transport</td><td style="padding:7px;border-bottom:1px solid var(--line)">MQTT over WebSockets (WSS recommended)</td></tr>
-  <tr><td style="padding:7px;border-bottom:1px solid var(--line)">Board transport</td><td style="padding:7px;border-bottom:1px solid var(--line)">MQTT over TCP (usually TLS or plain TCP depending on broker)</td></tr>
-  <tr><td style="padding:7px;border-bottom:1px solid var(--line)">LED command topic</td><td style="padding:7px;border-bottom:1px solid var(--line)"><code>home/led/set</code></td></tr>
-  <tr><td style="padding:7px;border-bottom:1px solid var(--line)">Payload ON / OFF</td><td style="padding:7px;border-bottom:1px solid var(--line)"><code>1</code> / <code>0</code></td></tr>
- </table>
- <h3>3. Troubleshooting</h3>
+ <div class="field"><label for="boardExample">Choose hardware example</label><select id="boardExample">
+  <option value="esp32">ESP32 (Arduino IDE)</option><option value="esp8266">ESP8266 / NodeMCU (Arduino IDE)</option><option value="uno">Arduino Uno + W5500 Ethernet</option><option value="pi">Raspberry Pi (Python)</option>
+ </select></div>
+ <h3>Example code</h3><pre id="exampleCode" style="white-space:pre;overflow:auto;max-height:380px;background:#08111e;border:1px solid var(--line);border-radius:10px;padding:13px;font:12px/1.5 ui-monospace,monospace"></pre>
+ <div class="dialog-actions" style="justify-content:space-between"><button id="copyExample">Copy code</button><button onclick="document.getElementById('helpDialog').close()">Close</button></div>
+ <h3>Topic and payload reference</h3>
+ <p><b>Command topic:</b> <code>home/led/set</code> · <b>ON:</b> <code>1</code> · <b>OFF:</b> <code>0</code></p>
+ <h3>Troubleshooting</h3>
  <ul>
-  <li><b>Dashboard won't connect:</b> confirm the WebSocket URL, path, port, TLS setting and broker credentials. A TCP port such as 1883 is not usually a WebSocket URL.</li>
-  <li><b>Board won't connect:</b> confirm the board uses the broker's TCP host/port, not its WebSocket URL.</li>
-  <li><b>Switch moves but LED does not:</b> check that the widget topic and sketch topic are exactly <code>home/led/set</code>, and confirm the board is online.</li>
-  <li><b>Browser reports a network error:</b> check broker CORS/origin policy, WebSocket support and TLS certificate validity.</li>
-  <li><b>LED polarity/pin differs:</b> use the correct GPIO and active level for your board. Never connect an LED directly to a GPIO without a suitable current-limiting resistor.</li>
+  <li>Use the broker's WebSocket port/path in the website and its MQTT TCP port in the board code.</li>
+  <li>Make sure the dashboard switch topic exactly matches the sketch topic.</li>
+  <li>ESP8266 NodeMCU built-in LEDs are commonly active-LOW; board pins and polarity vary.</li>
+  <li>For an external LED, use a current-limiting resistor. Do not drive relays, motors or lamps directly from a GPIO; use a suitable driver module.</li>
+  <li>HTTP mode requires a reachable API with CORS enabled and the request/response format expected by this starter.</li>
  </ul>
- <div class="notice"><b>Security:</b> Do not place administrator credentials or shared private broker secrets in a public GitHub repository. Use restricted per-device/per-user credentials and topic permissions. Anyone using a public page can inspect credentials entered into their own browser.</div>
+ <div class="notice"><b>Security:</b> Never commit broker passwords or admin credentials into a public repository. Use restricted device credentials and topic permissions. A public webpage cannot keep credentials entered in its JavaScript secret.</div>
 </dialog>
 
 <input type="file" id="fileInput" accept=".json,application/json" hidden>
@@ -137,182 +124,130 @@ $("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();inst
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 render();if(project.connection.type!=="demo")connect();
 
-const boardSnippets={
-esp32:`// ESP32 + Arduino IDE
-// Install library: PubSubClient by Nick O'Leary
+const tutorialCode = {
+esp32: `// ESP32 - Arduino IDE
+// Library: PubSubClient (Nick O'Leary)
 #include <WiFi.h>
 #include <PubSubClient.h>
-
 const char* WIFI_SSID = "YOUR_WIFI_NAME";
 const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
-const char* MQTT_HOST = "YOUR_BROKER_HOST"; // hostname only, no https://
-const int   MQTT_PORT = 1883;               // broker MQTT/TCP port
+const char* MQTT_HOST = "YOUR_BROKER_HOST"; // hostname only
+const int MQTT_PORT = 1883; // broker MQTT/TCP port
 const char* MQTT_USER = "YOUR_DEVICE_USERNAME";
 const char* MQTT_PASS = "YOUR_DEVICE_PASSWORD";
 const char* TOPIC = "home/led/set";
 #ifndef LED_BUILTIN
 #define LED_BUILTIN 2
 #endif
-
-WiFiClient wifiClient;
-PubSubClient mqtt(wifiClient);
-
-void onMessage(char* topic, byte* payload, unsigned int length) {
-  String msg;
-  for (unsigned int i=0; i<length; i++) msg += (char)payload[i];
+WiFiClient net;
+PubSubClient mqtt(net);
+void callback(char* topic, byte* payload, unsigned int len) {
+  String msg; for (unsigned int i=0; i<len; i++) msg += (char)payload[i];
   msg.trim();
-  if (String(topic) == TOPIC) {
-    if (msg == "1" || msg == "ON") digitalWrite(LED_BUILTIN, HIGH);
-    if (msg == "0" || msg == "OFF") digitalWrite(LED_BUILTIN, LOW);
+  if (String(topic)==TOPIC) {
+    if (msg=="1" || msg=="ON") digitalWrite(LED_BUILTIN,HIGH);
+    if (msg=="0" || msg=="OFF") digitalWrite(LED_BUILTIN,LOW);
   }
 }
-void connectMqtt() {
+void reconnect() {
   while (!mqtt.connected()) {
-    String clientId = "OpenIoT-ESP32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
-    if (mqtt.connect(clientId.c_str(), MQTT_USER, MQTT_PASS)) {
-      mqtt.subscribe(TOPIC);
-    } else {
-      delay(2000);
-    }
-  }
-}
-void setup() {
-  pinMode(LED_BUILTIN, OUTPUT);
-  digitalWrite(LED_BUILTIN, LOW);
-  Serial.begin(115200);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-  while (WiFi.status() != WL_CONNECTED) delay(500);
-  mqtt.setServer(MQTT_HOST, MQTT_PORT);
-  mqtt.setCallback(onMessage);
-}
-void loop() {
-  if (!mqtt.connected()) connectMqtt();
-  mqtt.loop();
-}`,
-esp8266:`// ESP8266 / NodeMCU + Arduino IDE
-// Install library: PubSubClient by Nick O'Leary
-#include <ESP8266WiFi.h>
-#include <PubSubClient.h>
-
-const char* WIFI_SSID = "YOUR_WIFI_NAME";
-const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
-const char* MQTT_HOST = "YOUR_BROKER_HOST"; // hostname only
-const int MQTT_PORT = 1883;                 // broker MQTT/TCP port
-const char* MQTT_USER = "YOUR_DEVICE_USERNAME";
-const char* MQTT_PASS = "YOUR_DEVICE_PASSWORD";
-const char* TOPIC = "home/led/set";
-const int LED_PIN = LED_BUILTIN; // NodeMCU built-in LED is often active LOW
-
-WiFiClient wifiClient;
-PubSubClient mqtt(wifiClient);
-
-void onMessage(char* topic, byte* payload, unsigned int length) {
-  String msg;
-  for (unsigned int i=0; i<length; i++) msg += (char)payload[i];
-  msg.trim();
-  if (String(topic) == TOPIC) {
-    if (msg == "1" || msg == "ON") digitalWrite(LED_PIN, LOW);
-    if (msg == "0" || msg == "OFF") digitalWrite(LED_PIN, HIGH);
-  }
-}
-void connectMqtt() {
-  while (!mqtt.connected()) {
-    String clientId = "OpenIoT-ESP8266-" + String(ESP.getChipId(), HEX);
-    if (mqtt.connect(clientId.c_str(), MQTT_USER, MQTT_PASS)) mqtt.subscribe(TOPIC);
+    if (mqtt.connect("OpenIoT-ESP32",MQTT_USER,MQTT_PASS)) mqtt.subscribe(TOPIC);
     else delay(2000);
   }
 }
 void setup() {
-  pinMode(LED_PIN, OUTPUT);
-  digitalWrite(LED_PIN, HIGH); // off for common active-LOW NodeMCU LED
-  Serial.begin(115200);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-  while (WiFi.status() != WL_CONNECTED) delay(500);
-  mqtt.setServer(MQTT_HOST, MQTT_PORT);
-  mqtt.setCallback(onMessage);
+  pinMode(LED_BUILTIN,OUTPUT); digitalWrite(LED_BUILTIN,LOW);
+  WiFi.begin(WIFI_SSID,WIFI_PASS);
+  while (WiFi.status()!=WL_CONNECTED) delay(500);
+  mqtt.setServer(MQTT_HOST,MQTT_PORT); mqtt.setCallback(callback);
 }
-void loop() {
-  if (!mqtt.connected()) connectMqtt();
-  mqtt.loop();
-}`,
-uno:`// Arduino Uno + W5500 Ethernet shield + Arduino IDE
-// Install libraries: Ethernet (or Ethernet2 for compatible shields), PubSubClient
+void loop() { if (!mqtt.connected()) reconnect(); mqtt.loop(); }`,
+esp8266: `// ESP8266 / NodeMCU - Arduino IDE
+// Library: PubSubClient (Nick O'Leary)
+#include <ESP8266WiFi.h>
+#include <PubSubClient.h>
+const char* WIFI_SSID="YOUR_WIFI_NAME";
+const char* WIFI_PASS="YOUR_WIFI_PASSWORD";
+const char* MQTT_HOST="YOUR_BROKER_HOST";
+const int MQTT_PORT=1883;
+const char* MQTT_USER="YOUR_DEVICE_USERNAME";
+const char* MQTT_PASS="YOUR_DEVICE_PASSWORD";
+const char* TOPIC="home/led/set";
+const int LED_PIN=LED_BUILTIN; // NodeMCU built-in LED commonly active LOW
+WiFiClient net; PubSubClient mqtt(net);
+void callback(char* topic, byte* payload, unsigned int len) {
+  String msg; for(unsigned int i=0;i<len;i++) msg+=(char)payload[i]; msg.trim();
+  if(String(topic)==TOPIC) {
+    if(msg=="1"||msg=="ON") digitalWrite(LED_PIN,LOW);
+    if(msg=="0"||msg=="OFF") digitalWrite(LED_PIN,HIGH);
+  }
+}
+void reconnect(){while(!mqtt.connected()){
+  if(mqtt.connect("OpenIoT-ESP8266",MQTT_USER,MQTT_PASS)) mqtt.subscribe(TOPIC);
+  else delay(2000);
+}}
+void setup(){pinMode(LED_PIN,OUTPUT);digitalWrite(LED_PIN,HIGH);
+  WiFi.begin(WIFI_SSID,WIFI_PASS);while(WiFi.status()!=WL_CONNECTED)delay(500);
+  mqtt.setServer(MQTT_HOST,MQTT_PORT);mqtt.setCallback(callback);}
+void loop(){if(!mqtt.connected())reconnect();mqtt.loop();}`,
+uno: `// Arduino Uno + W5500 Ethernet shield
+// Libraries: Ethernet and PubSubClient
 #include <SPI.h>
 #include <Ethernet.h>
 #include <PubSubClient.h>
-
-byte mac[] = {0x02,0xA1,0xB2,0xC3,0xD4,0xE5};
-IPAddress ip(192,168,1,177); // choose an unused address on your LAN
-const char* MQTT_HOST = "YOUR_BROKER_HOST";
-const int MQTT_PORT = 1883; // broker MQTT/TCP port
-const char* MQTT_USER = "YOUR_DEVICE_USERNAME";
-const char* MQTT_PASS = "YOUR_DEVICE_PASSWORD";
-const char* TOPIC = "home/led/set";
-const int LED_PIN = 7; // external LED + resistor from pin 7 to GND
-
-EthernetClient net;
-PubSubClient mqtt(net);
-void onMessage(char* topic, byte* payload, unsigned int length) {
-  String msg;
-  for (unsigned int i=0; i<length; i++) msg += (char)payload[i];
-  msg.trim();
-  if (String(topic) == TOPIC) {
-    if (msg == "1" || msg == "ON") digitalWrite(LED_PIN, HIGH);
-    if (msg == "0" || msg == "OFF") digitalWrite(LED_PIN, LOW);
-  }
+byte mac[]={0x02,0xA1,0xB2,0xC3,0xD4,0xE5};
+IPAddress ip(192,168,1,177); // unused LAN IP
+const char* MQTT_HOST="YOUR_BROKER_HOST";
+const int MQTT_PORT=1883;
+const char* MQTT_USER="YOUR_DEVICE_USERNAME";
+const char* MQTT_PASS="YOUR_DEVICE_PASSWORD";
+const char* TOPIC="home/led/set";
+const int LED_PIN=7; // external LED + resistor from D7 to GND
+EthernetClient net; PubSubClient mqtt(net);
+void callback(char* topic,byte* payload,unsigned int len){
+  String msg;for(unsigned int i=0;i<len;i++)msg+=(char)payload[i];msg.trim();
+  if(String(topic)==TOPIC){if(msg=="1"||msg=="ON")digitalWrite(LED_PIN,HIGH);
+    if(msg=="0"||msg=="OFF")digitalWrite(LED_PIN,LOW);}
 }
-void connectMqtt() {
-  while (!mqtt.connected()) {
-    if (mqtt.connect("OpenIoT-ArduinoUno", MQTT_USER, MQTT_PASS)) mqtt.subscribe(TOPIC);
-    else delay(2000);
-  }
-}
-void setup() {
-  pinMode(LED_PIN, OUTPUT);
-  digitalWrite(LED_PIN, LOW);
-  Ethernet.begin(mac, ip);
-  delay(1500);
-  mqtt.setServer(MQTT_HOST, MQTT_PORT);
-  mqtt.setCallback(onMessage);
-}
-void loop() {
-  if (!mqtt.connected()) connectMqtt();
-  mqtt.loop();
-}`,
-pi:`# Raspberry Pi example (Python)
-# Install: python3 -m pip install paho-mqtt
-# This example controls a GPIO output using gpiozero.
+void reconnect(){while(!mqtt.connected()){
+  if(mqtt.connect("OpenIoT-Uno",MQTT_USER,MQTT_PASS))mqtt.subscribe(TOPIC);
+  else delay(2000);}}
+void setup(){pinMode(LED_PIN,OUTPUT);digitalWrite(LED_PIN,LOW);
+  Ethernet.begin(mac,ip);delay(1500);mqtt.setServer(MQTT_HOST,MQTT_PORT);mqtt.setCallback(callback);}
+void loop(){if(!mqtt.connected())reconnect();mqtt.loop();}`,
+pi: `# Raspberry Pi - Python
+# Install: python3 -m pip install paho-mqtt gpiozero
 from gpiozero import LED
 import paho.mqtt.client as mqtt
-
-led = LED(17)  # BCM GPIO17; use a suitable driver for external loads
-BROKER = "YOUR_BROKER_HOST"
-PORT = 1883
-USERNAME = "YOUR_DEVICE_USERNAME"
-PASSWORD = "YOUR_DEVICE_PASSWORD"
-TOPIC = "home/led/set"
-
+led=LED(17) # BCM GPIO17; use a suitable driver for external loads
+BROKER="YOUR_BROKER_HOST"; PORT=1883
+USERNAME="YOUR_DEVICE_USERNAME"; PASSWORD="YOUR_DEVICE_PASSWORD"
+TOPIC="home/led/set"
 def on_connect(client, userdata, flags, reason_code, properties=None):
-    print("MQTT connected:", reason_code)
+    print("MQTT connection result:", reason_code)
     client.subscribe(TOPIC)
-
 def on_message(client, userdata, message):
-    value = message.payload.decode().strip().upper()
-    if value in ("1", "ON"):
-        led.on()
-    elif value in ("0", "OFF"):
-        led.off()
-
-client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
-client.username_pw_set(USERNAME, PASSWORD)
-client.on_connect = on_connect
-client.on_message = on_message
-client.connect(BROKER, PORT, 60)
-client.loop_forever()`
+    value=message.payload.decode().strip().upper()
+    if value in ("1","ON"): led.on()
+    elif value in ("0","OFF"): led.off()
+client=mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+client.username_pw_set(USERNAME,PASSWORD)
+client.on_connect=on_connect; client.on_message=on_message
+client.connect(BROKER,PORT,60); client.loop_forever()`
 };
-function showBoardExample(){const board=$("#boardExample").value;$("#exampleCode").textContent=boardSnippets[board]}
-$("#helpBtn").onclick=()=>{showBoardExample();helpDialog.showModal()};
-$("#boardExample").onchange=showBoardExample;
-$("#copyExample").onclick=async()=>{try{await navigator.clipboard.writeText($("#exampleCode").textContent);$("#copyExample").textContent="Copied!";setTimeout(()=>$("#copyExample").textContent="Copy code",1500)}catch{alert("Clipboard access unavailable. Select and copy the code manually.")}};
+function showTutorialCode(){
+  const sel=document.getElementById("boardExample");
+  const out=document.getElementById("exampleCode");
+  if(sel && out) out.textContent=tutorialCode[sel.value] || "";
+}
+const helpButton=document.getElementById("helpBtn");
+if(helpButton) helpButton.addEventListener("click",()=>{showTutorialCode();document.getElementById("helpDialog").showModal()});
+const boardSelect=document.getElementById("boardExample");
+if(boardSelect) boardSelect.addEventListener("change",showTutorialCode);
+const copyButton=document.getElementById("copyExample");
+if(copyButton) copyButton.addEventListener("click",async()=>{
+  try { await navigator.clipboard.writeText(document.getElementById("exampleCode").textContent); copyButton.textContent="Copied!"; setTimeout(()=>copyButton.textContent="Copy code",1200); }
+  catch(e){ alert("Clipboard unavailable. Please select and copy the code manually."); }
+});
 
 </script></body></html>
