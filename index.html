@@ -20,11 +20,11 @@ dialog{background:#111c2e;color:var(--text);border:1px solid var(--line);border-
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo">⌁</div><span>OpenIoT Studio</span></div><div class="status"><span class="dot" id="connectionDot"></span><span id="connectionText">Offline / Demo</span></div><div class="toolbar"><button id="editBtn">✎ Edit</button><button id="saveBtn">Save</button><button id="exportBtn">Export</button><button id="importBtn">Import</button><button id="helpBtn">Help & tutorials</button><button class="primary" id="connectBtn">Connect</button></div></header>
+<header><div class="brand"><div class="logo">⌁</div><span>OpenIoT Studio</span></div><div class="status"><span class="dot" id="connectionDot"></span><span id="connectionText">Offline / Demo</span></div><div class="toolbar"><button id="editBtn">✎ Edit</button><button id="saveBtn">Save</button><button id="exportBtn">Export</button><button id="importBtn">Import</button><button id="helpBtn">Help & tutorials</button><button class="primary" id="connectBtn">MQTT Center</button></div></header>
 <main>
  <section class="hero"><div><div class="eyebrow">YOUR DEVICES. YOUR DASHBOARD.</div><h1 id="projectTitle">My IoT Dashboard</h1><div class="sub">Build a control panel for your devices. Add widgets, customize their appearance, and connect using MQTT over WebSockets or HTTP APIs.</div></div><button id="renameBtn">⚙ Project settings</button></section>
  <div class="workspace"><section class="canvas"><div id="grid" class="grid"></div><div id="empty" class="empty" hidden><strong>Your dashboard is ready to build</strong>Add a widget from the panel to get started.</div></section>
- <aside class="side"><h3>Widget library</h3><div class="quick"><button data-add="value">＋ Value display</button><button data-add="gauge">◉ Gauge</button><button data-add="switch">◉ Switch</button><button data-add="slider">↔ Slider</button><button data-add="chart">⌁ Live chart</button><button data-add="text">T Text / status</button></div><div class="group"><h3>Project</h3><button id="newBtn">＋ New project</button><button id="duplicateBtn">▣ Duplicate project</button><button id="resetBtn" class="danger">↺ Reset demo</button><p>Projects autosave in this browser. Export a JSON backup to move a project to another phone or computer.</p></div><div class="group"><h3>Connection</h3><button id="connectionSettings">⚙ Connection settings</button><p id="brokerSummary">No broker configured.</p><p>Never put private broker credentials or long-lived secrets in a public dashboard.</p></div><div class="group"><h3>Install</h3><button id="installBtn" hidden>＋ Install app</button><p>On mobile, use your browser menu → Add to Home Screen / Install app. HTTPS is required.</p></div></aside></div>
+ <aside class="side"><h3>Widget library</h3><div class="quick"><button data-add="value">＋ Value display</button><button data-add="gauge">◉ Gauge</button><button data-add="switch">◉ Switch</button><button data-add="slider">↔ Slider</button><button data-add="chart">⌁ Live chart</button><button data-add="text">T Text / status</button></div><div class="group"><h3>Project</h3><button id="newBtn">＋ New project</button><button id="duplicateBtn">▣ Duplicate project</button><button id="resetBtn" class="danger">↺ Reset demo</button><p>Projects autosave in this browser. Export a JSON backup to move a project to another phone or computer.</p></div><div class="group"><h3>Connection</h3><button id="connectionSettings">⚙ MQTT Connection Center</button><p id="brokerSummary">No broker configured.</p><p>Never put private broker credentials or long-lived secrets in a public dashboard.</p></div><div class="group"><h3>Install</h3><button id="installBtn" hidden>＋ Install app</button><p>On mobile, use your browser menu → Add to Home Screen / Install app. HTTPS is required.</p></div></aside></div>
  <footer>OpenIoT Studio · Open-source starter · Runs on GitHub Pages · Data stays in this browser unless you connect a service.</footer>
 </main>
 <dialog id="widgetDialog"><h2 id="widgetDialogTitle">Widget settings</h2><div class="formgrid" id="widgetFields"></div><div class="dialog-actions"><button onclick="widgetDialog.close()">Cancel</button><button class="primary" id="widgetApply">Apply</button></div></dialog>
@@ -35,6 +35,54 @@ dialog{background:#111c2e;color:var(--text);border:1px solid var(--line);border-
 <div class="field full"><label>HTTP base URL (optional)</label><input id="httpBase" placeholder="https://your-device-api.example.com"></div>
 <div class="field full"><label>HTTP bearer token (optional)</label><input id="httpToken" type="password"></div>
 </div><p class="hint">MQTT.js is loaded from a CDN when connecting. HTTP endpoints must allow browser CORS requests.</p><div class="dialog-actions"><button onclick="connectionDialog.close()">Cancel</button><button class="primary" id="connectApply">Save & connect</button></div></dialog>
+
+<dialog id="connectionCenter" style="max-width:820px">
+ <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+  <div><div class="eyebrow">OPENIOT CLOUD</div><h2 style="margin:4px 0">MQTT Connection Center</h2><p class="hint">Choose how your devices connect to OpenIoT Studio.</p></div>
+  <button type="button" id="closeConnectionCenter">✕</button>
+ </div>
+ <div class="formgrid" style="margin-top:12px">
+  <div class="field full">
+   <label>Connection method</label>
+   <select id="brokerMode">
+    <option value="shared">OpenIoT Shared Cloud — managed shared infrastructure</option>
+    <option value="dedicated">Personal MQTT — individually provisioned connection</option>
+    <option value="custom">Use my own MQTT broker — manual connection</option>
+   </select>
+  </div>
+ </div>
+ <div id="sharedBrokerPanel" class="notice">
+  <b>OpenIoT Shared Cloud</b><br>
+  Connect through OpenIoT's managed broker infrastructure. Each user must receive an isolated account and topic permissions from the backend. Your dashboard will request a connection from <code>/api/brokers/shared</code>.
+ </div>
+ <div id="dedicatedBrokerPanel" class="notice" hidden>
+  <b>Personal MQTT connection</b><br>
+  Request an individually provisioned broker or isolated broker instance. This requires a configured broker-provider adapter on the OpenIoT backend via <code>/api/brokers/provision</code>.
+ </div>
+ <div id="customBrokerPanel" hidden>
+  <div class="notice">Use an existing MQTT broker. The browser needs an MQTT-over-WebSockets endpoint. Your ESP device normally connects to the broker's MQTT/TCP endpoint.</div>
+  <div class="formgrid">
+   <div class="field full"><label>MQTT WebSocket URL</label><input id="customBrokerUrl" placeholder="wss://broker.example.com:8884/mqtt"></div>
+   <div class="field"><label>MQTT username</label><input id="customBrokerUser" autocomplete="username"></div>
+   <div class="field"><label>MQTT password</label><input id="customBrokerPass" type="password" autocomplete="new-password"></div>
+  </div>
+ </div>
+ <div class="group" style="border-top:1px solid var(--line);padding-top:12px;margin-top:12px">
+  <h3>Freemium plan</h3>
+  <div class="formgrid">
+   <div class="field"><label>Current plan</label><input id="planName" value="Free" disabled></div>
+   <div class="field"><label>Connection allowance</label><input id="planLimit" value="Waiting for account status" disabled></div>
+  </div>
+  <p class="hint" id="planNote">Plan limits and paid upgrades are controlled by the OpenIoT backend. No payment or quota is activated by this static demo.</p>
+ </div>
+ <div id="connectionFeedback" class="notice" aria-live="polite">Choose a connection method to continue.</div>
+ <div class="dialog-actions">
+  <button type="button" id="openLegacyConnection">Advanced HTTP / legacy settings</button>
+  <button type="button" id="requestBroker" class="primary">Create connection</button>
+ </div>
+ <p class="hint">Security: connection credentials are kept in page memory for this session and are not intentionally written to project exports. A secure backend must authenticate users, isolate topics, apply quotas and never expose provider admin keys to the browser.</p>
+</dialog>
+
 <dialog id="projectDialog"><h2>Project settings</h2><div class="field"><label>Project name</label><input id="projectNameInput"></div><div class="dialog-actions"><button onclick="projectDialog.close()">Cancel</button><button class="primary" id="projectApply">Apply</button></div></dialog>
 
 <dialog id="helpDialog" style="max-width:850px">
@@ -80,7 +128,11 @@ const defaultProject=()=>({version:1,name:"My IoT Dashboard",connection:{type:"d
 ]});
 let project=loadProject(),editing=false,mqttClient=null,installPrompt=null,dragId=null;
 function loadProject(){try{return JSON.parse(localStorage.getItem("openiot-project"))||defaultProject()}catch{return defaultProject()}}
-function persist(){localStorage.setItem("openiot-project",JSON.stringify(project))}
+function persist(){
+ const safe=JSON.parse(JSON.stringify(project));
+ if(safe.connection){delete safe.connection.password;delete safe.connection.httpToken;}
+ localStorage.setItem("openiot-project",JSON.stringify(safe));
+}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function render(){ $("#projectTitle").textContent=project.name;$("#grid").innerHTML="";$("#empty").hidden=project.widgets.length>0;
  project.widgets.forEach(w=>{let el=document.createElement("article");el.className="widget "+(w.width==="wide"?"wide":w.width==="full"?"full":"");el.draggable=editing;el.dataset.id=w.id;
@@ -106,13 +158,13 @@ $("#grid").addEventListener("drop",e=>{e.preventDefault();let target=e.target.cl
 $("#grid").addEventListener("dragend",()=>document.querySelectorAll(".dragging").forEach(x=>x.classList.remove("dragging")));
 document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addWidget(b.dataset.add));
 $("#editBtn").onclick=()=>{editing=!editing;render()};$("#saveBtn").onclick=()=>{persist();alert("Project saved in this browser.")};
-$("#exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(project,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(project.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")||"iot-project")+".json";a.click();URL.revokeObjectURL(a.href)};
+$("#exportBtn").onclick=()=>{let safe=JSON.parse(JSON.stringify(project));if(safe.connection){delete safe.connection.password;delete safe.connection.httpToken;}let blob=new Blob([JSON.stringify(safe,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(project.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")||"iot-project")+".json";a.click();URL.revokeObjectURL(a.href)};
 $("#importBtn").onclick=()=>$("#fileInput").click();$("#fileInput").onchange=async e=>{try{let p=JSON.parse(await e.target.files[0].text());if(!p.widgets||!Array.isArray(p.widgets))throw Error("Invalid project file");project=p;render();alert("Project imported successfully.")}catch(err){alert("Could not import: "+err.message)}e.target.value=""};
 $("#renameBtn").onclick=()=>{$("#projectNameInput").value=project.name;projectDialog.showModal()};$("#projectApply").onclick=()=>{project.name=$("#projectNameInput").value.trim()||"My IoT Dashboard";render();projectDialog.close()};
 $("#newBtn").onclick=()=>{if(confirm("Create a new project? Export your current project first if you want to keep it.")){project={...defaultProject(),widgets:[]};render()}};
 $("#duplicateBtn").onclick=()=>{project=JSON.parse(JSON.stringify(project));project.name+=" (Copy)";project.widgets.forEach(w=>w.id=uid());render()};
 $("#resetBtn").onclick=()=>{if(confirm("Reset to the example dashboard?")){project=defaultProject();render()}};
-$("#connectionSettings").onclick=()=>openConnection();$("#connectBtn").onclick=()=>openConnection();
+$("#connectionSettings").onclick=()=>openConnectionCenter();$("#connectBtn").onclick=()=>openConnectionCenter();
 function openConnection(){let c=project.connection;$("#connType").value=c.type||"demo";$("#brokerUrl").value=c.url||"";$("#brokerUser").value=c.username||"";$("#brokerPass").value=c.password||"";$("#httpBase").value=c.httpBase||"";$("#httpToken").value=c.httpToken||"";connectionDialog.showModal()}
 $("#connectApply").onclick=async()=>{project.connection={type:$("#connType").value,url:$("#brokerUrl").value.trim(),username:$("#brokerUser").value,password:$("#brokerPass").value,httpBase:$("#httpBase").value.trim(),httpToken:$("#httpToken").value};connectionDialog.close();persist();await connect()};
 function setStatus(ok,msg){$("#connectionDot").classList.toggle("online",ok);$("#connectionText").textContent=msg}
@@ -248,6 +300,81 @@ const copyButton=document.getElementById("copyExample");
 if(copyButton) copyButton.addEventListener("click",async()=>{
   try { await navigator.clipboard.writeText(document.getElementById("exampleCode").textContent); copyButton.textContent="Copied!"; setTimeout(()=>copyButton.textContent="Copy code",1200); }
   catch(e){ alert("Clipboard unavailable. Please select and copy the code manually."); }
+});
+
+
+// OpenIoT Studio v1.3 Connection Center.
+// The static GitHub Pages frontend never provisions brokers itself.
+// It calls authenticated backend endpoints; without a backend it clearly reports that provisioning is unavailable.
+function showConnectionFeedback(message, isError=false){
+ const el=document.getElementById("connectionFeedback");
+ if(!el)return;
+ el.textContent=message;
+ el.style.borderColor=isError?"#9b4857":"#33536a";
+}
+function syncBrokerMode(){
+ const mode=document.getElementById("brokerMode").value;
+ document.getElementById("sharedBrokerPanel").hidden=mode!=="shared";
+ document.getElementById("dedicatedBrokerPanel").hidden=mode!=="dedicated";
+ document.getElementById("customBrokerPanel").hidden=mode!=="custom";
+ document.getElementById("requestBroker").textContent=mode==="custom"?"Connect to my broker":mode==="dedicated"?"Provision personal connection":"Get shared connection";
+ showConnectionFeedback(mode==="custom"?"Enter your broker's WebSocket URL and MQTT credentials.":
+   "This option requires the OpenIoT backend and an authenticated account. No broker has been created yet.");
+}
+async function loadPlanStatus(){
+ try{
+  const response=await fetch("/api/account/plan",{credentials:"include"});
+  if(!response.ok)throw new Error(response.status===404?"Backend plan endpoint is not installed yet.":"Account status unavailable ("+response.status+").");
+  const data=await response.json();
+  document.getElementById("planName").value=data.planName||"Free";
+  document.getElementById("planLimit").value=data.connectionAllowance||"Not specified";
+  document.getElementById("planNote").textContent=data.summary||"Usage limits are managed by the OpenIoT backend.";
+ }catch(err){
+  document.getElementById("planName").value="Free (preview)";
+  document.getElementById("planLimit").value="Backend not connected";
+  document.getElementById("planNote").textContent="Preview only: connect an authenticated backend to show real plan limits, usage and upgrade options.";
+ }
+}
+function openConnectionCenter(){
+ document.getElementById("brokerMode").value="shared";
+ document.getElementById("customBrokerUrl").value=project.connection?.url||"";
+ document.getElementById("customBrokerUser").value=project.connection?.username||"";
+ document.getElementById("customBrokerPass").value="";
+ syncBrokerMode();loadPlanStatus();
+ document.getElementById("connectionCenter").showModal();
+}
+document.getElementById("closeConnectionCenter").addEventListener("click",()=>document.getElementById("connectionCenter").close());
+document.getElementById("brokerMode").addEventListener("change",syncBrokerMode);
+document.getElementById("openLegacyConnection").addEventListener("click",()=>{
+ document.getElementById("connectionCenter").close();openConnection();
+});
+document.getElementById("requestBroker").addEventListener("click",async()=>{
+ const mode=document.getElementById("brokerMode").value;
+ if(mode==="custom"){
+  const url=document.getElementById("customBrokerUrl").value.trim();
+  const username=document.getElementById("customBrokerUser").value.trim();
+  const password=document.getElementById("customBrokerPass").value;
+  if(!/^wss?:\/\//i.test(url)){showConnectionFeedback("Enter a valid MQTT WebSocket URL beginning with wss:// (recommended) or ws://.",true);return;}
+  project.connection={...(project.connection||{}),type:"mqtt",url,username,password};
+  document.getElementById("connectionCenter").close();persist();await connect();return;
+ }
+ const endpoint=mode==="shared"?"/api/brokers/shared":"/api/brokers/provision";
+ const button=document.getElementById("requestBroker");
+ button.disabled=true;button.textContent="Requesting…";
+ showConnectionFeedback("Contacting OpenIoT backend…");
+ try{
+  const response=await fetch(endpoint,{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({connectionType:mode,projectId:project.id||null})});
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.message||data.error||("Backend returned "+response.status));
+  const broker=data.broker||data.connection||data;
+  if(!broker.url||!broker.username||!broker.password)throw new Error("Backend response is missing broker url, username or password. No connection was saved.");
+  project.connection={...(project.connection||{}),type:"mqtt",url:broker.url,username:broker.username,password:broker.password,connectionMode:mode,connectionId:broker.id||null};
+  document.getElementById("connectionCenter").close();persist();await connect();
+ }catch(err){
+  showConnectionFeedback("Connection not created: "+err.message+" Set up the OpenIoT backend endpoints first; this GitHub Pages frontend cannot create broker accounts on its own.",true);
+ }finally{
+  button.disabled=false;syncBrokerMode();
+ }
 });
 
 </script></body></html>

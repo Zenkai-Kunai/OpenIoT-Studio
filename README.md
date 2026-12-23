@@ -39,3 +39,16 @@ Widget add/edit/delete, drag reorder in Edit mode, width selection, value/gauge/
 
 ## Help & hardware tutorials
 The dashboard includes an in-app guide and starter MQTT LED examples for ESP32, ESP8266/NodeMCU, Arduino Uno + W5500, and Raspberry Pi. The shared command topic is `home/led/set`; payload `1` means ON and `0` means OFF. Use a broker with MQTT over WebSockets for the browser and MQTT over TCP for the board. Never publish private credentials in a public repository.
+
+
+## v1.3 MQTT Connection Center
+The header and sidebar now open a Connection Center with three paths: OpenIoT Shared Cloud, individually provisioned Personal MQTT, and a custom bring-your-own broker. It also displays account plan information when the backend is available.
+
+**Important:** Shared and individually provisioned connections are UI/API integrations only until a backend is deployed. The frontend calls:
+- `GET /api/account/plan`
+- `POST /api/brokers/shared`
+- `POST /api/brokers/provision`
+
+See `BACKEND-SETUP.md` for the API contract and security requirements. A missing backend returns a clear error; it does not fabricate a broker connection. Custom MQTT connections continue to work with a broker URL and credentials supplied by the user.
+
+Broker passwords and HTTP bearer tokens are excluded from local project autosaves and JSON exports in this version. Credentials entered for a custom connection remain in page memory until the page is closed or reloaded.
