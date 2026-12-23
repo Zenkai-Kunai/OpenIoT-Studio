@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="Open-source customizable IoT dashboard">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>OpenIoT Studio</title>
+<style>
+:root{--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#26364f;--text:#e8eef8;--muted:#91a2ba;--accent:#54d6b2;--danger:#ff687d;--radius:16px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#15243a 0,#0b1220 55%);color:var(--text);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:#1a2940;color:var(--text);padding:9px 12px;border-radius:10px}button:hover{border-color:var(--accent)}button.primary{background:var(--accent);color:#06251e;border:0;font-weight:750}button.danger{color:var(--danger)}input,select{background:#0c1626;color:var(--text);border:1px solid var(--line);padding:9px;border-radius:9px;width:100%}
+header{position:sticky;top:0;z-index:5;background:#0b1220ed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px);padding:12px 18px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;font-weight:850;font-size:17px}.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#54d6b2,#58a6ff);display:grid;place-items:center;color:#06251e;font-size:20px}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:#f0b44d}.dot.online{background:var(--accent)}
+main{max-width:1400px;margin:auto;padding:22px 18px 70px}.hero{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:20px}.eyebrow{color:var(--accent);font-size:11px;letter-spacing:2px;font-weight:800}.hero h1{font-size:clamp(25px,4vw,38px);margin:4px 0}.sub{color:var(--muted);max-width:680px}.workspace{display:grid;grid-template-columns: minmax(0,1fr) 270px;gap:16px}.canvas{min-height:420px;border:1px solid var(--line);border-radius:20px;background:#0e1929aa;padding:14px}.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;align-content:start}.widget{grid-column:span 4;min-width:0;background:linear-gradient(145deg,#17263c,#111c2e);border:1px solid var(--line);border-radius:var(--radius);padding:15px;position:relative;min-height:145px;overflow:hidden}.widget.wide{grid-column:span 6}.widget.full{grid-column:span 12}.widget.dragging{opacity:.35;border-style:dashed}.widget-head{display:flex;justify-content:space-between;gap:8px;align-items:center;color:var(--muted);font-weight:650;font-size:12px}.widget-title{color:var(--text);font-size:13px}.widget-actions{display:none;gap:4px}.edit .widget-actions{display:flex}.widget-actions button{padding:4px 7px;font-size:11px}.value{font-size:32px;font-weight:800;letter-spacing:-1px;margin:17px 0 2px}.unit{font-size:13px;color:var(--muted);font-weight:500}.hint{color:var(--muted);font-size:11px}.control-row{display:flex;align-items:center;gap:10px;margin-top:16px}.toggle{width:52px;height:29px;border-radius:30px;padding:3px;background:#34445c;border:0;position:relative}.toggle:after{content:"";display:block;width:23px;height:23px;border-radius:50%;background:white;transition:.2s}.toggle.on{background:#20b994}.toggle.on:after{transform:translateX(23px)}input[type=range]{accent-color:var(--accent);padding:0}.gauge{width:100%;height:90px}.chart{width:100%;height:100px}.side{background:#111c2e;border:1px solid var(--line);border-radius:18px;padding:15px;height:max-content}.side h3{margin:2px 0 12px}.side button{width:100%;text-align:left;margin:4px 0}.side p{color:var(--muted);font-size:12px}.side .group{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.empty{text-align:center;color:var(--muted);padding:70px 15px}.empty strong{display:block;color:var(--text);font-size:18px;margin-bottom:7px}
+footer{color:var(--muted);font-size:11px;text-align:center;margin-top:25px}
+dialog{background:#111c2e;color:var(--text);border:1px solid var(--line);border-radius:18px;width:min(520px,calc(100% - 24px));padding:20px;box-shadow:0 20px 80px #0009}dialog::backdrop{background:#020711c9}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:5px}.field label{color:var(--muted);font-size:12px}.field.full{grid-column:1/-1}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.notice{padding:10px 12px;border:1px solid #33536a;background:#142a3c;border-radius:10px;color:#b9d9e8;font-size:12px;margin:12px 0}
+@media(max-width:850px){.workspace{grid-template-columns:1fr}.side{order:-1}.side .quick{display:flex;flex-wrap:wrap;gap:5px}.side .quick button{width:auto;flex:1}.widget{grid-column:span 6}.widget.full{grid-column:span 12}}
+@media(max-width:520px){header{padding:10px;align-items:flex-start}.brand span:last-child{display:none}.toolbar button{padding:8px;font-size:12px}.hero{display:block}.widget{grid-column:span 12!important}.canvas{padding:9px}.side{padding:12px}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">⌁</div><span>OpenIoT Studio</span></div><div class="status"><span class="dot" id="connectionDot"></span><span id="connectionText">Offline / Demo</span></div><div class="toolbar"><button id="editBtn">✎ Edit</button><button id="saveBtn">Save</button><button id="exportBtn">Export</button><button id="importBtn">Import</button><button id="helpBtn">Help & tutorials</button><button class="primary" id="connectBtn">Connect</button></div></header>
+<main>
+ <section class="hero"><div><div class="eyebrow">YOUR DEVICES. YOUR DASHBOARD.</div><h1 id="projectTitle">My IoT Dashboard</h1><div class="sub">Build a control panel for your devices. Add widgets, customize their appearance, and connect using MQTT over WebSockets or HTTP APIs.</div></div><button id="renameBtn">⚙ Project settings</button></section>
+ <div class="workspace"><section class="canvas"><div id="grid" class="grid"></div><div id="empty" class="empty" hidden><strong>Your dashboard is ready to build</strong>Add a widget from the panel to get started.</div></section>
+ <aside class="side"><h3>Widget library</h3><div class="quick"><button data-add="value">＋ Value display</button><button data-add="gauge">◉ Gauge</button><button data-add="switch">◉ Switch</button><button data-add="slider">↔ Slider</button><button data-add="chart">⌁ Live chart</button><button data-add="text">T Text / status</button></div><div class="group"><h3>Project</h3><button id="newBtn">＋ New project</button><button id="duplicateBtn">▣ Duplicate project</button><button id="resetBtn" class="danger">↺ Reset demo</button><p>Projects autosave in this browser. Export a JSON backup to move a project to another phone or computer.</p></div><div class="group"><h3>Connection</h3><button id="connectionSettings">⚙ Connection settings</button><p id="brokerSummary">No broker configured.</p><p>Never put private broker credentials or long-lived secrets in a public dashboard.</p></div><div class="group"><h3>Install</h3><button id="installBtn" hidden>＋ Install app</button><p>On mobile, use your browser menu → Add to Home Screen / Install app. HTTPS is required.</p></div></aside></div>
+ <footer>OpenIoT Studio · Open-source starter · Runs on GitHub Pages · Data stays in this browser unless you connect a service.</footer>
+</main>
+<dialog id="widgetDialog"><h2 id="widgetDialogTitle">Widget settings</h2><div class="formgrid" id="widgetFields"></div><div class="dialog-actions"><button onclick="widgetDialog.close()">Cancel</button><button class="primary" id="widgetApply">Apply</button></div></dialog>
+<dialog id="connectionDialog"><h2>Device connection</h2><div class="notice">MQTT must support WebSockets (ws:// or wss://). For public deployment, use a broker with authentication, TLS, topic permissions and per-user credentials.</div><div class="formgrid">
+<div class="field full"><label>Connection type</label><select id="connType"><option value="mqtt">MQTT over WebSockets</option><option value="http">HTTP REST API (polling)</option><option value="demo">Demo / offline</option></select></div>
+<div class="field full"><label>MQTT WebSocket URL</label><input id="brokerUrl" placeholder="wss://broker.example.com:8084/mqtt"></div>
+<div class="field"><label>Username (optional)</label><input id="brokerUser"></div><div class="field"><label>Password (optional)</label><input id="brokerPass" type="password"></div>
+<div class="field full"><label>HTTP base URL (optional)</label><input id="httpBase" placeholder="https://your-device-api.example.com"></div>
+<div class="field full"><label>HTTP bearer token (optional)</label><input id="httpToken" type="password"></div>
+</div><p class="hint">MQTT.js is loaded from a CDN when connecting. HTTP endpoints must allow browser CORS requests.</p><div class="dialog-actions"><button onclick="connectionDialog.close()">Cancel</button><button class="primary" id="connectApply">Save & connect</button></div></dialog>
+<dialog id="projectDialog"><h2>Project settings</h2><div class="field"><label>Project name</label><input id="projectNameInput"></div><div class="dialog-actions"><button onclick="projectDialog.close()">Cancel</button><button class="primary" id="projectApply">Apply</button></div></dialog>
+
+<dialog id="helpDialog">
+ <h2>OpenIoT Studio — Help & hardware tutorials</h2>
+ <p class="sub">Follow this guide to connect a real board. The easiest first test is an LED controlled by an MQTT switch.</p>
+ <div class="notice"><b>How it works:</b> Dashboard → MQTT broker (WebSockets) → your board (MQTT/TCP). GitHub Pages hosts the dashboard; it is not the broker. Your broker must support both a WebSocket listener for the browser and a TCP listener for the microcontroller.</div>
+ <h3>1. Quick connection checklist</h3>
+ <ol>
+  <li>Create an MQTT broker account or run your own broker. Enable MQTT over WebSockets for the browser and MQTT over TCP for the board.</li>
+  <li>In OpenIoT Studio, open <b>Connect</b> and choose MQTT over WebSockets. Enter the broker's WebSocket URL, such as <code>wss://YOUR-BROKER:PORT/mqtt</code>, plus a dashboard username/password if required.</li>
+  <li>Click Connect. A green status means the browser connected to the broker.</li>
+  <li>Click Edit on the dashboard, then the switch's ⚙ settings. Set its topic to <code>home/led/set</code>.</li>
+  <li>Upload the matching board example below. Enter your Wi-Fi and broker's TCP host/port in the sketch.</li>
+  <li>Press the dashboard switch. The board's built-in LED should turn on and off.</li>
+ </ol>
+ <div class="formgrid">
+  <div class="field full"><label>Choose your board example</label>
+   <select id="boardExample">
+    <option value="esp32">ESP32 (Wi-Fi)</option>
+    <option value="esp8266">ESP8266 / NodeMCU (Wi-Fi)</option>
+    <option value="uno">Arduino Uno + W5500 Ethernet</option>
+    <option value="pi">Raspberry Pi (Python)</option>
+   </select>
+  </div>
+ </div>
+ <div class="field full" style="margin-top:10px"><label>Example code</label><pre id="exampleCode" style="white-space:pre;overflow:auto;max-height:340px;background:#08111e;border:1px solid var(--line);border-radius:10px;padding:13px;font:12px/1.5 ui-monospace,monospace"></pre></div>
+ <div class="dialog-actions" style="justify-content:space-between"><button id="copyExample">Copy code</button><button onclick="helpDialog.close()">Close</button></div>
+ <h3>2. Match the connection settings</h3>
+ <table style="width:100%;border-collapse:collapse;font-size:12px">
+  <tr><td style="padding:7px;border-bottom:1px solid var(--line)">Dashboard transport</td><td style="padding:7px;border-bottom:1px solid var(--line)">MQTT over WebSockets (WSS recommended)</td></tr>
+  <tr><td style="padding:7px;border-bottom:1px solid var(--line)">Board transport</td><td style="padding:7px;border-bottom:1px solid var(--line)">MQTT over TCP (usually TLS or plain TCP depending on broker)</td></tr>
+  <tr><td style="padding:7px;border-bottom:1px solid var(--line)">LED command topic</td><td style="padding:7px;border-bottom:1px solid var(--line)"><code>home/led/set</code></td></tr>
+  <tr><td style="padding:7px;border-bottom:1px solid var(--line)">Payload ON / OFF</td><td style="padding:7px;border-bottom:1px solid var(--line)"><code>1</code> / <code>0</code></td></tr>
+ </table>
+ <h3>3. Troubleshooting</h3>
+ <ul>
+  <li><b>Dashboard won't connect:</b> confirm the WebSocket URL, path, port, TLS setting and broker credentials. A TCP port such as 1883 is not usually a WebSocket URL.</li>
+  <li><b>Board won't connect:</b> confirm the board uses the broker's TCP host/port, not its WebSocket URL.</li>
+  <li><b>Switch moves but LED does not:</b> check that the widget topic and sketch topic are exactly <code>home/led/set</code>, and confirm the board is online.</li>
+  <li><b>Browser reports a network error:</b> check broker CORS/origin policy, WebSocket support and TLS certificate validity.</li>
+  <li><b>LED polarity/pin differs:</b> use the correct GPIO and active level for your board. Never connect an LED directly to a GPIO without a suitable current-limiting resistor.</li>
+ </ul>
+ <div class="notice"><b>Security:</b> Do not place administrator credentials or shared private broker secrets in a public GitHub repository. Use restricted per-device/per-user credentials and topic permissions. Anyone using a public page can inspect credentials entered into their own browser.</div>
+</dialog>
+
+<input type="file" id="fileInput" accept=".json,application/json" hidden>
+<script>
+const $=s=>document.querySelector(s), uid=()=>Math.random().toString(36).slice(2,10);
+const defaultProject=()=>({version:1,name:"My IoT Dashboard",connection:{type:"demo",url:"",username:"",password:"",httpBase:"",httpToken:""},widgets:[
+{id:uid(),type:"value",title:"Temperature",topic:"home/temperature",value:"24.8",unit:"°C",width:"normal",color:"#54d6b2"},
+{id:uid(),type:"gauge",title:"Humidity",topic:"home/humidity",value:62,unit:"%",min:0,max:100,width:"normal",color:"#58a6ff"},
+{id:uid(),type:"switch",title:"Living room light",topic:"home/light/set",state:false,width:"normal",color:"#54d6b2"},
+{id:uid(),type:"chart",title:"Temperature history",topic:"home/temperature",unit:"°C",width:"wide",color:"#54d6b2",points:[22,22.5,23,22.8,24,23.7,24.8]},
+{id:uid(),type:"slider",title:"Fan speed",topic:"home/fan/set",value:45,min:0,max:100,width:"normal",color:"#b69cff"},
+{id:uid(),type:"text",title:"Device status",topic:"home/status",value:"All systems operational",width:"normal",color:"#54d6b2"}
+]});
+let project=loadProject(),editing=false,mqttClient=null,installPrompt=null,dragId=null;
+function loadProject(){try{return JSON.parse(localStorage.getItem("openiot-project"))||defaultProject()}catch{return defaultProject()}}
+function persist(){localStorage.setItem("openiot-project",JSON.stringify(project))}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){ $("#projectTitle").textContent=project.name;$("#grid").innerHTML="";$("#empty").hidden=project.widgets.length>0;
+ project.widgets.forEach(w=>{let el=document.createElement("article");el.className="widget "+(w.width==="wide"?"wide":w.width==="full"?"full":"");el.draggable=editing;el.dataset.id=w.id;
+ let head=`<div class="widget-head"><span class="widget-title">${escapeHtml(w.title)}</span><span class="widget-actions"><button data-action="settings">⚙</button><button data-action="wider">↔</button><button data-action="delete" class="danger">×</button></span></div>`;
+ let body="";
+ if(w.type==="value")body=`<div class="value">${escapeHtml(w.value)} <span class="unit">${escapeHtml(w.unit||"")}</span></div><div class="hint">${escapeHtml(w.topic||"No topic configured")}</div>`;
+ if(w.type==="gauge"){let n=Number(w.value)||0,p=Math.max(0,Math.min(100,(n-(+w.min||0))/((+w.max||100)-(+w.min||0))*100));body=`<svg class="gauge" viewBox="0 0 220 100"><path d="M20 90 A90 90 0 0 1 200 90" fill="none" stroke="#30435d" stroke-width="13" stroke-linecap="round"/><path d="M20 90 A90 90 0 0 1 200 90" fill="none" stroke="${w.color||'#54d6b2'}" stroke-width="13" stroke-linecap="round" pathLength="100" stroke-dasharray="${p} 100"/></svg><div class="value" style="margin-top:-8px">${escapeHtml(w.value)} <span class="unit">${escapeHtml(w.unit||"")}</span></div>`}
+ if(w.type==="switch")body=`<div class="control-row"><button class="toggle ${w.state?'on':''}" data-action="toggle" aria-label="Toggle"></button><b>${w.state?"ON":"OFF"}</b></div><div class="hint">${escapeHtml(w.topic||"Set MQTT topic in settings")}</div>`;
+ if(w.type==="slider")body=`<div class="value">${escapeHtml(w.value)}<span class="unit"> ${escapeHtml(w.unit||"")}</span></div><div class="control-row"><input data-action="slider" type="range" min="${+w.min||0}" max="${+w.max||100}" value="${+w.value||0}"></div>`;
+ if(w.type==="chart")body=`<canvas class="chart" width="500" height="110"></canvas><div class="hint">${escapeHtml(w.topic||"No topic configured")} · latest ${escapeHtml(w.points?.at(-1)??"—")} ${escapeHtml(w.unit||"")}</div>`;
+ if(w.type==="text")body=`<div class="value" style="font-size:20px;letter-spacing:0">${escapeHtml(w.value)}</div><div class="hint">${escapeHtml(w.topic||"Text / status")}</div>`;
+ el.innerHTML=head+body;$("#grid").append(el);
+ if(w.type==="chart")drawChart(el.querySelector("canvas"),w);
+ });document.body.classList.toggle("edit",editing);$("#editBtn").textContent=editing?"✓ Done":"✎ Edit";$("#brokerSummary").textContent=project.connection.type==="mqtt"?(project.connection.url||"MQTT not configured"):project.connection.type==="http"?(project.connection.httpBase||"HTTP API not configured"):"Demo mode";persist();}
+function drawChart(c,w){let x=c.getContext("2d"),a=w.points||[],max=Math.max(...a,1),min=Math.min(...a,0);x.clearRect(0,0,c.width,c.height);x.strokeStyle=w.color||"#54d6b2";x.lineWidth=3;x.beginPath();a.forEach((v,i)=>{let px=8+i/(Math.max(a.length-1,1))*(c.width-16),py=c.height-12-(v-min)/(max-min||1)*(c.height-28);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();}
+function addWidget(type){let defs={value:{title:"New value",value:0,unit:"",topic:""},gauge:{title:"New gauge",value:0,unit:"%",min:0,max:100,topic:""},switch:{title:"New switch",state:false,topic:"device/switch/set"},slider:{title:"New slider",value:50,min:0,max:100,unit:"",topic:"device/slider/set"},chart:{title:"New chart",points:[0,1,2,3],topic:"device/sensor",unit:""},text:{title:"New text",value:"Waiting for data",topic:"device/status"}};project.widgets.push({id:uid(),type,width:"normal",color:"#54d6b2",...defs[type]});render();}
+function editWidget(id){let w=project.widgets.find(x=>x.id===id);if(!w)return;let fields=[["title","Title","text"],["topic","MQTT topic / HTTP path","text"],["unit","Unit","text"],["value","Initial value","text"],["min","Minimum","number"],["max","Maximum","number"],["color","Accent color","color"],["width","Widget width","select"]];$("#widgetFields").innerHTML=fields.map(([k,l,t])=>{if((k==="unit"&&["switch","text"].includes(w.type))||(["min","max"].includes(k)&&!["gauge","slider"].includes(w.type))||(k==="value"&&w.type==="switch"))return"";let val=w[k]??"";return `<div class="field ${k==="topic"||k==="title"?"full":""}"><label>${l}</label>${t==="select"?`<select name="${k}"><option value="normal">Normal</option><option value="wide">Wide</option><option value="full">Full width</option></select>`:`<input name="${k}" type="${t}" value="${escapeHtml(val)}">`}</div>`}).join("");let sel=$("#widgetFields [name=width]");if(sel)sel.value=w.width||"normal";$("#widgetDialogTitle").textContent="Edit "+w.type+" widget";$("#widgetApply").onclick=()=>{$("#widgetFields").querySelectorAll("[name]").forEach(i=>{w[i.name]=["min","max"].includes(i.name)?Number(i.value):i.value});render();widgetDialog.close()};widgetDialog.showModal();}
+$("#grid").addEventListener("click",e=>{let b=e.target.closest("[data-action]");if(!b)return;let el=e.target.closest(".widget"),w=project.widgets.find(x=>x.id===el.dataset.id);if(b.dataset.action==="settings")editWidget(w.id);if(b.dataset.action==="delete"){project.widgets=project.widgets.filter(x=>x.id!==w.id);render()}if(b.dataset.action==="wider"){w.width=w.width==="normal"?"wide":w.width==="wide"?"full":"normal";render()}if(b.dataset.action==="toggle"){w.state=!w.state;publish(w,w.state?1:0);render()}});
+$("#grid").addEventListener("input",e=>{if(e.target.dataset.action==="slider"){let w=project.widgets.find(x=>x.id===e.target.closest(".widget").dataset.id);w.value=Number(e.target.value);e.target.closest(".widget").querySelector(".value").innerHTML=escapeHtml(w.value)+`<span class="unit"> ${escapeHtml(w.unit||"")}</span>`;publish(w,w.value)}});
+$("#grid").addEventListener("dragstart",e=>{let el=e.target.closest(".widget");if(!editing||!el)return;dragId=el.dataset.id;el.classList.add("dragging")});
+$("#grid").addEventListener("dragover",e=>{if(editing)e.preventDefault()});
+$("#grid").addEventListener("drop",e=>{e.preventDefault();let target=e.target.closest(".widget");if(!target||!dragId||target.dataset.id===dragId)return;let a=project.widgets,from=a.findIndex(w=>w.id===dragId),to=a.findIndex(w=>w.id===target.dataset.id),[item]=a.splice(from,1);a.splice(to,0,item);dragId=null;render()});
+$("#grid").addEventListener("dragend",()=>document.querySelectorAll(".dragging").forEach(x=>x.classList.remove("dragging")));
+document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>addWidget(b.dataset.add));
+$("#editBtn").onclick=()=>{editing=!editing;render()};$("#saveBtn").onclick=()=>{persist();alert("Project saved in this browser.")};
+$("#exportBtn").onclick=()=>{let blob=new Blob([JSON.stringify(project,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(project.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")||"iot-project")+".json";a.click();URL.revokeObjectURL(a.href)};
+$("#importBtn").onclick=()=>$("#fileInput").click();$("#fileInput").onchange=async e=>{try{let p=JSON.parse(await e.target.files[0].text());if(!p.widgets||!Array.isArray(p.widgets))throw Error("Invalid project file");project=p;render();alert("Project imported successfully.")}catch(err){alert("Could not import: "+err.message)}e.target.value=""};
+$("#renameBtn").onclick=()=>{$("#projectNameInput").value=project.name;projectDialog.showModal()};$("#projectApply").onclick=()=>{project.name=$("#projectNameInput").value.trim()||"My IoT Dashboard";render();projectDialog.close()};
+$("#newBtn").onclick=()=>{if(confirm("Create a new project? Export your current project first if you want to keep it.")){project={...defaultProject(),widgets:[]};render()}};
+$("#duplicateBtn").onclick=()=>{project=JSON.parse(JSON.stringify(project));project.name+=" (Copy)";project.widgets.forEach(w=>w.id=uid());render()};
+$("#resetBtn").onclick=()=>{if(confirm("Reset to the example dashboard?")){project=defaultProject();render()}};
+$("#connectionSettings").onclick=()=>openConnection();$("#connectBtn").onclick=()=>openConnection();
+function openConnection(){let c=project.connection;$("#connType").value=c.type||"demo";$("#brokerUrl").value=c.url||"";$("#brokerUser").value=c.username||"";$("#brokerPass").value=c.password||"";$("#httpBase").value=c.httpBase||"";$("#httpToken").value=c.httpToken||"";connectionDialog.showModal()}
+$("#connectApply").onclick=async()=>{project.connection={type:$("#connType").value,url:$("#brokerUrl").value.trim(),username:$("#brokerUser").value,password:$("#brokerPass").value,httpBase:$("#httpBase").value.trim(),httpToken:$("#httpToken").value};connectionDialog.close();persist();await connect()};
+function setStatus(ok,msg){$("#connectionDot").classList.toggle("online",ok);$("#connectionText").textContent=msg}
+async function connect(){if(mqttClient){try{mqttClient.end(true)}catch{}mqttClient=null}let c=project.connection;if(c.type==="demo"){setStatus(false,"Offline / Demo");return}if(c.type==="http"){setStatus(false,"HTTP ready (polling on demand)");pollHttp();return}if(!c.url){setStatus(false,"MQTT URL required");return}try{if(!window.mqtt){await new Promise((resolve,reject)=>{let s=document.createElement("script");s.src="https://unpkg.com/mqtt/dist/mqtt.min.js";s.onload=resolve;s.onerror=reject;document.head.append(s)})}mqttClient=mqtt.connect(c.url,{username:c.username||undefined,password:c.password||undefined,connectTimeout:10000,reconnectPeriod:3000});mqttClient.on("connect",()=>{setStatus(true,"MQTT connected");project.widgets.filter(w=>w.topic).forEach(w=>mqttClient.subscribe(w.topic))});mqttClient.on("reconnect",()=>setStatus(false,"Reconnecting…"));mqttClient.on("error",e=>setStatus(false,"MQTT error"));mqttClient.on("message",(topic,payload)=>{let raw=payload.toString();project.widgets.filter(w=>w.topic===topic).forEach(w=>{let n=Number(raw);if(w.type==="switch")w.state=raw==="1"||raw.toLowerCase()==="true"||raw.toLowerCase()==="on";else if(w.type==="chart"){if(Number.isFinite(n)){w.points=[...(w.points||[]),n].slice(-30);w.value=n}}else w.value=Number.isFinite(n)&&raw.trim()!==""?n:raw});render()})}catch(e){setStatus(false,"Could not load MQTT client")}}
+function publish(w,value){let c=project.connection;if(c.type==="mqtt"&&mqttClient?.connected&&w.topic)mqttClient.publish(w.topic,String(value));else if(c.type==="http"&&c.httpBase&&w.topic){fetch(c.httpBase.replace(/\/$/,"")+"/"+w.topic.replace(/^\//,""),{method:"POST",headers:{"Content-Type":"application/json",...(c.httpToken?{Authorization:"Bearer "+c.httpToken}:{})},body:JSON.stringify({value})}).catch(()=>setStatus(false,"HTTP request failed"))}}
+async function pollHttp(){let c=project.connection;if(c.type!=="http"||!c.httpBase)return;for(let w of project.widgets){if(!w.topic)continue;try{let r=await fetch(c.httpBase.replace(/\/$/,"")+"/"+w.topic.replace(/^\//,""),{headers:c.httpToken?{Authorization:"Bearer "+c.httpToken}:{}});if(r.ok){let d=await r.json();w.value=d.value??d;render()}}catch{setStatus(false,"HTTP polling error")}}setTimeout(pollHttp,5000)}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPrompt=e;$("#installBtn").hidden=false});
+$("#installBtn").onclick=async()=>{if(installPrompt){installPrompt.prompt();installPrompt=null;$("#installBtn").hidden=true}else alert("Open your browser menu and choose Install app or Add to Home Screen.")};
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+render();if(project.connection.type!=="demo")connect();
+
+const boardSnippets={
+esp32:`// ESP32 + Arduino IDE
+// Install library: PubSubClient by Nick O'Leary
+#include <WiFi.h>
+#include <PubSubClient.h>
+
+const char* WIFI_SSID = "YOUR_WIFI_NAME";
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
+const char* MQTT_HOST = "YOUR_BROKER_HOST"; // hostname only, no https://
+const int   MQTT_PORT = 1883;               // broker MQTT/TCP port
+const char* MQTT_USER = "YOUR_DEVICE_USERNAME";
+const char* MQTT_PASS = "YOUR_DEVICE_PASSWORD";
+const char* TOPIC = "home/led/set";
+#ifndef LED_BUILTIN
+#define LED_BUILTIN 2
+#endif
+
+WiFiClient wifiClient;
+PubSubClient mqtt(wifiClient);
+
+void onMessage(char* topic, byte* payload, unsigned int length) {
+  String msg;
+  for (unsigned int i=0; i<length; i++) msg += (char)payload[i];
+  msg.trim();
+  if (String(topic) == TOPIC) {
+    if (msg == "1" || msg == "ON") digitalWrite(LED_BUILTIN, HIGH);
+    if (msg == "0" || msg == "OFF") digitalWrite(LED_BUILTIN, LOW);
+  }
+}
+void connectMqtt() {
+  while (!mqtt.connected()) {
+    String clientId = "OpenIoT-ESP32-" + String((uint32_t)ESP.getEfuseMac(), HEX);
+    if (mqtt.connect(clientId.c_str(), MQTT_USER, MQTT_PASS)) {
+      mqtt.subscribe(TOPIC);
+    } else {
+      delay(2000);
+    }
+  }
+}
+void setup() {
+  pinMode(LED_BUILTIN, OUTPUT);
+  digitalWrite(LED_BUILTIN, LOW);
+  Serial.begin(115200);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  mqtt.setServer(MQTT_HOST, MQTT_PORT);
+  mqtt.setCallback(onMessage);
+}
+void loop() {
+  if (!mqtt.connected()) connectMqtt();
+  mqtt.loop();
+}`,
+esp8266:`// ESP8266 / NodeMCU + Arduino IDE
+// Install library: PubSubClient by Nick O'Leary
+#include <ESP8266WiFi.h>
+#include <PubSubClient.h>
+
+const char* WIFI_SSID = "YOUR_WIFI_NAME";
+const char* WIFI_PASS = "YOUR_WIFI_PASSWORD";
+const char* MQTT_HOST = "YOUR_BROKER_HOST"; // hostname only
+const int MQTT_PORT = 1883;                 // broker MQTT/TCP port
+const char* MQTT_USER = "YOUR_DEVICE_USERNAME";
+const char* MQTT_PASS = "YOUR_DEVICE_PASSWORD";
+const char* TOPIC = "home/led/set";
+const int LED_PIN = LED_BUILTIN; // NodeMCU built-in LED is often active LOW
+
+WiFiClient wifiClient;
+PubSubClient mqtt(wifiClient);
+
+void onMessage(char* topic, byte* payload, unsigned int length) {
+  String msg;
+  for (unsigned int i=0; i<length; i++) msg += (char)payload[i];
+  msg.trim();
+  if (String(topic) == TOPIC) {
+    if (msg == "1" || msg == "ON") digitalWrite(LED_PIN, LOW);
+    if (msg == "0" || msg == "OFF") digitalWrite(LED_PIN, HIGH);
+  }
+}
+void connectMqtt() {
+  while (!mqtt.connected()) {
+    String clientId = "OpenIoT-ESP8266-" + String(ESP.getChipId(), HEX);
+    if (mqtt.connect(clientId.c_str(), MQTT_USER, MQTT_PASS)) mqtt.subscribe(TOPIC);
+    else delay(2000);
+  }
+}
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, HIGH); // off for common active-LOW NodeMCU LED
+  Serial.begin(115200);
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  mqtt.setServer(MQTT_HOST, MQTT_PORT);
+  mqtt.setCallback(onMessage);
+}
+void loop() {
+  if (!mqtt.connected()) connectMqtt();
+  mqtt.loop();
+}`,
+uno:`// Arduino Uno + W5500 Ethernet shield + Arduino IDE
+// Install libraries: Ethernet (or Ethernet2 for compatible shields), PubSubClient
+#include <SPI.h>
+#include <Ethernet.h>
+#include <PubSubClient.h>
+
+byte mac[] = {0x02,0xA1,0xB2,0xC3,0xD4,0xE5};
+IPAddress ip(192,168,1,177); // choose an unused address on your LAN
+const char* MQTT_HOST = "YOUR_BROKER_HOST";
+const int MQTT_PORT = 1883; // broker MQTT/TCP port
+const char* MQTT_USER = "YOUR_DEVICE_USERNAME";
+const char* MQTT_PASS = "YOUR_DEVICE_PASSWORD";
+const char* TOPIC = "home/led/set";
+const int LED_PIN = 7; // external LED + resistor from pin 7 to GND
+
+EthernetClient net;
+PubSubClient mqtt(net);
+void onMessage(char* topic, byte* payload, unsigned int length) {
+  String msg;
+  for (unsigned int i=0; i<length; i++) msg += (char)payload[i];
+  msg.trim();
+  if (String(topic) == TOPIC) {
+    if (msg == "1" || msg == "ON") digitalWrite(LED_PIN, HIGH);
+    if (msg == "0" || msg == "OFF") digitalWrite(LED_PIN, LOW);
+  }
+}
+void connectMqtt() {
+  while (!mqtt.connected()) {
+    if (mqtt.connect("OpenIoT-ArduinoUno", MQTT_USER, MQTT_PASS)) mqtt.subscribe(TOPIC);
+    else delay(2000);
+  }
+}
+void setup() {
+  pinMode(LED_PIN, OUTPUT);
+  digitalWrite(LED_PIN, LOW);
+  Ethernet.begin(mac, ip);
+  delay(1500);
+  mqtt.setServer(MQTT_HOST, MQTT_PORT);
+  mqtt.setCallback(onMessage);
+}
+void loop() {
+  if (!mqtt.connected()) connectMqtt();
+  mqtt.loop();
+}`,
+pi:`# Raspberry Pi example (Python)
+# Install: python3 -m pip install paho-mqtt
+# This example controls a GPIO output using gpiozero.
+from gpiozero import LED
+import paho.mqtt.client as mqtt
+
+led = LED(17)  # BCM GPIO17; use a suitable driver for external loads
+BROKER = "YOUR_BROKER_HOST"
+PORT = 1883
+USERNAME = "YOUR_DEVICE_USERNAME"
+PASSWORD = "YOUR_DEVICE_PASSWORD"
+TOPIC = "home/led/set"
+
+def on_connect(client, userdata, flags, reason_code, properties=None):
+    print("MQTT connected:", reason_code)
+    client.subscribe(TOPIC)
+
+def on_message(client, userdata, message):
+    value = message.payload.decode().strip().upper()
+    if value in ("1", "ON"):
+        led.on()
+    elif value in ("0", "OFF"):
+        led.off()
+
+client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+client.username_pw_set(USERNAME, PASSWORD)
+client.on_connect = on_connect
+client.on_message = on_message
+client.connect(BROKER, PORT, 60)
+client.loop_forever()`
+};
+function showBoardExample(){const board=$("#boardExample").value;$("#exampleCode").textContent=boardSnippets[board]}
+$("#helpBtn").onclick=()=>{showBoardExample();helpDialog.showModal()};
+$("#boardExample").onchange=showBoardExample;
+$("#copyExample").onclick=async()=>{try{await navigator.clipboard.writeText($("#exampleCode").textContent);$("#copyExample").textContent="Copied!";setTimeout(()=>$("#copyExample").textContent="Copy code",1500)}catch{alert("Clipboard access unavailable. Select and copy the code manually.")}};
+
+</script></body></html>
